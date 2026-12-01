@@ -841,12 +841,32 @@ type ExperimentalPluginRpcCallerUser = {
         readonly [projectId: string]: "read" | "write";
     };
 };
+/**
+ * How a `client` caller authenticated, set by the host from the verified
+ * credential and never from the call's input. Only `"session"` is a person
+ * signed in to the app (a browser or desktop press); `"agent-token"` is an
+ * agent working in a chat, `"terminal-token"` is a process in a person's
+ * terminal (which may itself be an agent), and the owner/loopback/plugin
+ * kinds are host-level automation. Absent on servers without team sign-in. A plugin that treats a call as a person's
+ * approval should require `"session"` and fail closed when it is absent.
+ */
+type ExperimentalPluginRpcCallerOrigin = "agent-token" | "loopback-owner" | "owner-token" | "plugin-token" | "session" | "terminal-token";
+/** The chat whose agent made the call (agent-token callers only). */
+type ExperimentalPluginRpcCallerAgent = {
+    readonly threadId: string;
+    readonly projectId?: string;
+};
 type ExperimentalPluginRpcCaller = {
     readonly kind: "plugin";
     readonly pluginId: string;
 } | {
     readonly kind: "client";
+    /** The person the call acts for. For an agent call this is the chat's acting person, not proof that person pressed anything; see `experimental_origin`. */
     readonly experimental_user?: ExperimentalPluginRpcCallerUser;
+    /** Set by ix hosts from the verified credential; absent on hosts that do not report it. */
+    readonly experimental_origin?: ExperimentalPluginRpcCallerOrigin;
+    /** Present exactly when `experimental_origin` is `"agent-token"`. */
+    readonly experimental_agent?: ExperimentalPluginRpcCallerAgent;
 };
 /** Second argument of every rpc handler. */
 interface ExperimentalPluginRpcHandlerContext {
@@ -1191,6 +1211,10 @@ interface PluginCliContext {
     projectId?: string;
     /** Person the call acts as on ix multi-user servers: the chat's acting person for a scoped token, else the signed-in member. Absent for owner-level callers (owner token, loopback owner, auth off). */
     experimental_user?: ExperimentalPluginRpcCallerUser;
+    /** How the invoking CLI authenticated (ix hosts; see `ExperimentalPluginRpcCallerOrigin`). Set by the host, never from the CLI's input. */
+    experimental_origin?: ExperimentalPluginRpcCallerOrigin;
+    /** The chat whose agent made the call, when it used that chat's agent token. */
+    experimental_agent?: ExperimentalPluginRpcCallerAgent;
     /** Aborted when the invoking CLI HTTP request disconnects. */
     signal?: AbortSignal;
 }
