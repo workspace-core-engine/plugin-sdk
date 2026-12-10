@@ -3112,13 +3112,35 @@ function throwRpcError(error) {
 }
 var FAKE_TUNNEL_INGRESS_FIRST_PORT = 41e3;
 var fakeHostDisposers = /* @__PURE__ */ new WeakMap();
+var liveStorageRoots = /* @__PURE__ */ new Set();
+var storageExitHookInstalled = false;
+function removeStorageRoot(root) {
+  liveStorageRoots.delete(root);
+  rmSync(root, { recursive: true, force: true });
+}
+function createStorageRoot() {
+  const root = mkdtempSync(join(tmpdir(), "bb-fake-plugin-host-"));
+  liveStorageRoots.add(root);
+  if (!storageExitHookInstalled) {
+    storageExitHookInstalled = true;
+    process.once("exit", () => {
+      for (const leftover of [...liveStorageRoots]) {
+        try {
+          removeStorageRoot(leftover);
+        } catch {
+        }
+      }
+    });
+  }
+  return root;
+}
 function createFakePluginHost(options = {}) {
   return createFakePluginHostInternal(options);
 }
 function createFakePluginHostInternal(options, sharedState) {
   const persistentState = sharedState ?? {
     kvRows: /* @__PURE__ */ new Map(),
-    storageRoot: mkdtempSync(join(tmpdir(), "bb-fake-plugin-host-")),
+    storageRoot: createStorageRoot(),
     storedSettings: new Map(
       Object.entries(options.settings ?? {})
     )
@@ -3987,7 +4009,7 @@ function createFakePluginHostInternal(options, sharedState) {
       }
     }
     if (cleanupStorage) {
-      rmSync(storageRoot, { recursive: true, force: true });
+      removeStorageRoot(storageRoot);
     }
     hostWorkerExitSubscriptions.splice(0);
     hostSignalSubscriptions.splice(0);

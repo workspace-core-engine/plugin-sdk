@@ -7735,6 +7735,7 @@ declare const hostDaemonCommandRegistry: {
                 plugin: "plugin";
             }>;
         }, z$1.core.$strip>>;
+        workspaceConfigDirName: z$1.ZodString;
     }, z$1.core.$strict>, "onlineRpc", true>;
     "host.delete_skill": HostDaemonCommandDescriptor<"host.delete_skill", z$1.ZodObject<{
         cwd: z$1.ZodNullable<z$1.ZodString>;
@@ -19350,7 +19351,7 @@ interface PluginKvStorage {
     list(prefix?: string): Promise<string[]>;
 }
 interface PluginStorage {
-    /** Namespaced JSON key-value rows in bb.db; values ≤256KB each. */
+    /** Namespaced JSON key-value rows in the server database; values ≤256KB each. */
     kv: PluginKvStorage;
     /**
      * The plugin's own SQLite database at <dataDir>/plugins/<id>/data.db — the
@@ -19978,7 +19979,8 @@ interface PluginHttp {
      * - "local": Origin/Host must be a local BB app origin; non-GET requires
      *   content-type application/json (forces a CORS preflight).
      * - "token": requires the per-plugin token (`bb plugin token <id>`) via
-     *   the x-core-plugin-token header or ?token=.
+     *   the x-core-plugin-token header (the legacy x-bb-plugin-token is still
+     *   accepted) or ?token=.
      * - "none": no checks — only for signature-verified webhooks.
      */
     route(method: string, path: string, handler: PluginHttpHandler, opts?: {
@@ -20960,7 +20962,7 @@ interface PluginServerApi {
      */
     readonly loopbackBaseUrl: string;
     /**
-     * This server's data directory — the one holding `config.json`, `bb.db` and
+     * This server's data directory — the one holding `config.json`, the server database and
      * `plugins/<id>/`. A plugin cannot compute it: a dev server derives it from
      * its repo root and instance id, so a plugin that guesses `~/.bb` reads the
      * production file while the dev server reads another one.
@@ -20979,7 +20981,8 @@ interface PluginServerApi {
      * tunnel client for bb connect next: point the client at `baseUrl`.
      *
      * Every HTTP request and WebSocket upgrade must carry an
-     * `x-bb-gate-assertion` signed by the bb connect gate for `audience`
+     * `x-core-gate-assertion` (or the legacy `x-bb-gate-assertion`) signed by
+     * the bb connect gate for `audience`
      * (`server:<serverId>`), the request method and the exact path and query;
      * anything else is answered 401. A verified request reaches the same app
      * as `loopbackBaseUrl`, authenticated only by the gate's claims.

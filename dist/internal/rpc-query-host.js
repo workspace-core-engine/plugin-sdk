@@ -1676,8 +1676,13 @@ var RENAMED_BUILTIN_NAMES = Object.freeze(
     ])
   )
 );
+var RENAMED_PLATFORM_PLUGIN_IDS = Object.freeze({
+  "ix-superadmin": "superadmin",
+  "ix-capacity": "capacity"
+});
 var RENAMED_PLUGIN_IDS = Object.freeze({
   ...RENAMED_BUILTIN_NAMES,
+  ...RENAMED_PLATFORM_PLUGIN_IDS,
   ...Object.fromEntries(
     [
       "composer",

@@ -15,12 +15,12 @@ SDK runtime to plugins at load time, so it is never a runtime dependency):
 ```json
 {
   "devDependencies": {
-    "@workspace-core/plugin-sdk": "github:workspace-core-engine/plugin-sdk#v0.7.0"
+    "@workspace-core/plugin-sdk": "github:workspace-core-engine/plugin-sdk#v0.7.1"
   }
 }
 ```
 
-or run `npm install --save-dev github:workspace-core-engine/plugin-sdk#v0.7.0`.
+or run `npm install --save-dev github:workspace-core-engine/plugin-sdk#v0.7.1`.
 
 Import it under its package name:
 

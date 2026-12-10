@@ -7536,6 +7536,7 @@ declare const hostDaemonCommandRegistry: {
                 plugin: "plugin";
             }>;
         }, z$1.core.$strip>>;
+        workspaceConfigDirName: z$1.ZodString;
     }, z$1.core.$strict>, "onlineRpc", true>;
     "host.delete_skill": HostDaemonCommandDescriptor<"host.delete_skill", z$1.ZodObject<{
         cwd: z$1.ZodNullable<z$1.ZodString>;
